@@ -87,7 +87,8 @@ function getMostPopularMode(gamesByMode: { solo: number; ffa: number; teams: num
 }
 
 /**
- * Get count of new users registered today (UTC)
+ * People who became players today (UTC): users rows created since midnight.
+ * CPU vans use provider 'bot' and are not counted as players.
  */
 function getNewUsersToday(): number {
   const conn = db();
@@ -96,9 +97,10 @@ function getNewUsersToday(): number {
   const todayStartMs = todayStart.getTime();
 
   const row = conn.prepare(`
-    SELECT COUNT(*) as count 
-    FROM users 
+    SELECT COUNT(*) as count
+    FROM users
     WHERE created_at >= ?
+      AND provider != 'bot'
   `).get(todayStartMs) as { count: number };
 
   return row.count;

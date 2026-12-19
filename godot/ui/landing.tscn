@@ -1,0 +1,464 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://ui/landing.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/how_to_play.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/equipment_chest.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/karma_shop.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/leaderboard_panel.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/favicon.svg" id="6"]
+[ext_resource type="Script" path="res://ui/leaderboard_modal.gd" id="7"]
+
+[node name="Landing" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.101961, 0.101961, 0.180392, 1)
+
+[node name="Root" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="Root/Header"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Brand" type="HBoxContainer" parent="Root/Header/HeaderRow"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LogoMark" type="TextureRect" parent="Root/Header/HeaderRow/Brand"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Logo" type="Label" parent="Root/Header/HeaderRow/Brand"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Adoptar.io"
+
+[node name="Policy" type="HFlowContainer" parent="Root/Header/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+alignment = 2
+
+[node name="Privacy" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "Privacy"
+
+[node name="Cookies" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "Cookies"
+
+[node name="Terms" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "Terms"
+
+[node name="Contact" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "Contact"
+
+[node name="PrivacySettings" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "Privacy settings"
+
+[node name="IOParty" type="Button" parent="Root/Header/HeaderRow/Policy"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+text = "IO Party"
+
+[node name="Scroll" type="ScrollContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="Root/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Page" type="VBoxContainer" parent="Root/Scroll/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Columns" type="GridContainer" parent="Root/Scroll/Margin/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+columns = 3
+
+[node name="LeftCard" type="PanelContainer" parent="Root/Scroll/Margin/Page/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LeftBox" type="VBoxContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AvatarCenter" type="CenterContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+layout_mode = 2
+
+[node name="AvatarBadge" type="PanelContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/AvatarCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+
+[node name="Avatar" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/AvatarCenter/AvatarBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProfileName" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Guest"
+horizontal_alignment = 1
+
+[node name="GuestHint" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play to earn Rescue Tokens. Boosts apply this match. Sign in to save progress."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NickLabel" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Your Nickname (change anytime!)"
+
+[node name="NickRow" type="HBoxContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Nick" type="LineEdit" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/NickRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Enter nickname..."
+max_length = 20
+
+[node name="SaveNick" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/NickRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save"
+
+[node name="MusicRow" type="HBoxContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MusicLabel" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/MusicRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Music"
+
+[node name="Music" type="HSlider" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 100.0
+
+[node name="EquipmentChest" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="BoostTitle" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PRE-MATCH BOOSTS"
+
+[node name="BuySize" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Buy +1 Size (50 RT)"
+
+[node name="BuySpeed" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Buy Speed Boost (30 RT)"
+
+[node name="KarmaShop" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox" instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="ColorTitle" type="Label" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Shelter Color"
+
+[node name="ColorRow" type="HBoxContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Swatch7bed9f" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/ColorRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="Swatch70a3ff" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/ColorRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="Swatchff9f43" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/ColorRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+focus_mode = 0
+text = ""
+
+[node name="UnlockPresets" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Unlock Preset Colors (50)"
+
+[node name="CustomColor" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Custom Color (200)"
+
+[node name="GradientColor" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Gradient Color (500)"
+
+[node name="BottomRow" type="HBoxContainer" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DailyGiftBtn" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/BottomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Daily Gift"
+
+[node name="LeaderboardBtn" type="Button" parent="Root/Scroll/Margin/Page/Columns/LeftCard/LeftBox/BottomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Leaderboard"
+
+[node name="CenterCard" type="PanelContainer" parent="Root/Scroll/Margin/Page/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CenterBox" type="VBoxContainer" parent="Root/Scroll/Margin/Page/Columns/CenterCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PlayCenter" type="CenterContainer" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+layout_mode = 2
+
+[node name="LandingPlay" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/PlayCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+text = "Play"
+
+[node name="GoogleButton" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+text = "Sign in with Google"
+
+[node name="FacebookButton" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+disabled = true
+text = "Sign in with Facebook"
+
+[node name="ModeTitle" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Game Mode"
+horizontal_alignment = 1
+
+[node name="ModeRow" type="HFlowContainer" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="LandFfa" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FFA"
+
+[node name="LandTeams" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Teams"
+
+[node name="LandSolo" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Solo / vs CPU"
+
+[node name="LandDifficulty" type="VBoxContainer" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DiffTitle" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Difficulty"
+horizontal_alignment = 1
+
+[node name="DiffRow" type="HFlowContainer" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="LandEasy" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty/DiffRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Easy"
+
+[node name="LandMedium" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty/DiffRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Medium"
+
+[node name="LandHard" type="Button" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty/DiffRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hard"
+
+[node name="LandDiffDesc" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox/LandDifficulty"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="LandNote" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Difficulty rotates each match (Easy / Medium / Hard) so no two games are the same."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="LandCpu" type="CheckBox" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+button_pressed = true
+text = "CPUs help shut down breeders"
+
+[node name="LandBots" type="CheckBox" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Play with bots"
+
+[node name="LiveTitle" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Live Matches"
+horizontal_alignment = 1
+
+[node name="LiveEmpty" type="Label" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No live matches"
+horizontal_alignment = 1
+
+[node name="HowToPlay" parent="Root/Scroll/Margin/Page/Columns/CenterCard/CenterBox" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="LeaderboardPanel" parent="Root/Scroll/Margin/Page/Columns" instance=ExtResource("5")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+
+[node name="LeaderboardModal" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7")

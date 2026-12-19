@@ -1,0 +1,150 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/mode_select.gd" id="1"]
+
+[node name="ModeSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.101961, 0.101961, 0.180392, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="Body" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Game Mode"
+horizontal_alignment = 1
+
+[node name="PlayingAs" type="Label" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Playing as Guest"
+horizontal_alignment = 1
+
+[node name="ModeHeading" type="Label" parent="Center/Card/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Game Mode"
+horizontal_alignment = 1
+
+[node name="Modes" type="HFlowContainer" parent="Center/Card/Body"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="Solo" type="Button" parent="Center/Card/Body/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Solo"
+
+[node name="Ffa" type="Button" parent="Center/Card/Body/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Free-for-all"
+
+[node name="Teams" type="Button" parent="Center/Card/Body/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Teams"
+
+[node name="DifficultyBox" type="VBoxContainer" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DifficultyTitle" type="Label" parent="Center/Card/Body/DifficultyBox"]
+layout_mode = 2
+text = "Difficulty"
+horizontal_alignment = 1
+
+[node name="DifficultyButtons" type="HFlowContainer" parent="Center/Card/Body/DifficultyBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Easy" type="Button" parent="Center/Card/Body/DifficultyBox/DifficultyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Easy"
+
+[node name="Medium" type="Button" parent="Center/Card/Body/DifficultyBox/DifficultyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Medium"
+
+[node name="Hard" type="Button" parent="Center/Card/Body/DifficultyBox/DifficultyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hard"
+
+[node name="DifficultyDesc" type="Label" parent="Center/Card/Body/DifficultyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DifficultyNote" type="Label" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Difficulty rotates each match (Easy / Medium / Hard) so no two games are the same."
+
+[node name="CpuShutdown" type="CheckBox" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "CPUs help shut down breeders"
+
+[node name="Bots" type="CheckBox" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Play with bots"
+
+[node name="ModePlay" type="Button" parent="Center/Card/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play Free-for-all"
+
+[node name="Back" type="Button" parent="Center/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Back"

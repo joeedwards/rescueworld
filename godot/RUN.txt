@@ -1,0 +1,26 @@
+Godot 4.6.1.stable.official.14d19694e
+Binary: /home/jje/.local/bin/godot
+Do not use /usr/bin/godot-4 (snap cgroup permission denied).
+Project: /srv/www/games/io/rescueworld/godot
+Renderer: GL Compatibility
+
+Start the dedicated server first. It listens on UDP 7777 and simulates at 25 Hz.
+The client connects to 127.0.0.1. Play, then Solo (or Free For All / Teams).
+
+Dedicated server:
+  /home/jje/.local/bin/godot --headless --path /srv/www/games/io/rescueworld/godot res://scenes/server.tscn -- --server
+
+Desktop client:
+  /home/jje/.local/bin/godot --path /srv/www/games/io/rescueworld/godot res://scenes/client.tscn
+
+Server self-test:
+  /home/jje/.local/bin/godot --headless --path /srv/www/games/io/rescueworld/godot res://scenes/server.tscn -- --server --selftest
+
+Solo smoke test:
+  /home/jje/.local/bin/godot --headless --path /srv/www/games/io/rescueworld/godot res://tests/smoke_test.tscn
+
+Menu check:
+  /home/jje/.local/bin/godot --headless --path /srv/www/games/io/rescueworld/godot -s res://ui/_check.gd
+
+Headless solo join (server must already be running):
+  /home/jje/.local/bin/godot --headless --path /srv/www/games/io/rescueworld/godot -s res://scenes/solo_probe.gd

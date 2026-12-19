@@ -189,6 +189,90 @@ export function ensureGuestUser(userId: string, displayName: string): void {
   log(`Created guest user record for ${userId} (${displayName})`);
 }
 
+/** Guest ids minted by authServer and by the Godot client. */
+const GUEST_PLAYER_ID = /^guest-[0-9]{10,16}-[a-z0-9]{4,16}$/;
+/** Signed-in ids from createUser(). Playing does not create a second row. */
+const ACCOUNT_PLAYER_ID = /^u-[a-z0-9]{4,16}-[a-z0-9]{4,16}$/;
+
+function playerDisplayName(displayName: string): string {
+  const trimmed = (typeof displayName === 'string' ? displayName : '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 20);
+  return trimmed || 'Player';
+}
+
+/**
+ * Record a human the first time they actually play.
+ * Guests get the same users row ensureGuestUser writes at the end of a Node match.
+ * An existing row keeps its created_at, so another match or a refresh is not a new player.
+ * Bots and CPU vans are ignored. Signed-in accounts are created at OAuth signup.
+ * Returns true only when this call inserted the row.
+ */
+export function recordHumanPlayer(userId: string, displayName: string): boolean {
+  if (typeof userId !== 'string' || userId.startsWith('bot-') || userId.startsWith('cpu')) return false;
+  if (ACCOUNT_PLAYER_ID.test(userId)) return false;
+  if (!GUEST_PLAYER_ID.test(userId)) return false;
+  const conn = db();
+  const existing = conn.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+  ensureGuestUser(userId, playerDisplayName(displayName));
+  if (existing) return false;
+  const after = conn.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+  return !!after;
+}
+
+/**
+ * Solo saves written before this recorder existed live in the Godot database,
+ * not in the users table the stats query reads. A guest id embeds the time it
+ * was minted. If that time is today and no users row exists, record them once.
+ */
+export function reconcileTodaysUncountedGuests(): number {
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  const godotDbPath = path.join(__dirname, '..', '..', 'godot', 'data', 'rescueworld.db');
+  if (!fs.existsSync(godotDbPath)) return 0;
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  const todayStartMs = todayStart.getTime();
+  const Database = require('better-sqlite3') as new (
+    filename: string,
+    options: { readonly: boolean; fileMustExist: boolean },
+  ) => import('better-sqlite3').Database;
+  let recorded = 0;
+  let godot: import('better-sqlite3').Database | null = null;
+  try {
+    godot = new Database(godotDbPath, { readonly: true, fileMustExist: true });
+    const rows = godot.prepare('SELECT user_id, world_state FROM saved_matches').all() as Array<{
+      user_id: string;
+      world_state: string;
+    }>;
+    for (const row of rows) {
+      const minted = /^guest-([0-9]{10,16})-/.exec(row.user_id);
+      if (!minted) continue;
+      const mintedMs = Number(minted[1]);
+      if (!Number.isFinite(mintedMs) || mintedMs < todayStartMs) continue;
+      if (recordHumanPlayer(row.user_id, displayNameFromSave(row.world_state))) recorded += 1;
+    }
+  } catch (err) {
+    log('Could not reconcile today\'s guest saves', err instanceof Error ? err.message : 'error');
+  } finally {
+    godot?.close();
+  }
+  return recorded;
+}
+
+function displayNameFromSave(worldState: string): string {
+  try {
+    const data = JSON.parse(worldState) as { players?: Record<string, { display_name?: string }> };
+    const players = data.players ?? {};
+    for (const [playerId, player] of Object.entries(players)) {
+      if (playerId.startsWith('cpu')) continue;
+      const name = typeof player?.display_name === 'string' ? player.display_name : '';
+      if (name.trim()) return name;
+    }
+  } catch {
+    // Save shape can change; the guest is still recorded under a plain name.
+  }
+  return 'Player';
+}
+
 /**
  * Formula B: on adoption, Reputation += 2*(Q - 1). Ideal matches raise it, poor lower it.
  * Returns new reputation after update.

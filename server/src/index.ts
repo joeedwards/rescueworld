@@ -23,6 +23,12 @@ async function main(): Promise<void> {
   await import('./GameServer.js');
   await import('./authServer.js');
 
+  const { reconcileTodaysUncountedGuests } = await import('./leaderboard.js');
+  const recorded = reconcileTodaysUncountedGuests();
+  if (recorded > 0) {
+    console.log(`Recorded ${recorded} guest(s) who started playing today`);
+  }
+
   // Graceful shutdown: save solo matches, deposit FFA/Teams RT, close connections
   const onShutdown = async (): Promise<void> => {
     const { gracefulShutdown } = await import('./GameServer.js');
