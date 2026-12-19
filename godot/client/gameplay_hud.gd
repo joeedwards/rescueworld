@@ -1,5 +1,7 @@
 extends CanvasLayer
 class_name GameplayHud
+
+const UiStyle = preload("res://ui/ui_style.gd")
 ## In-match HUD from client/index.html and the render() stats in client/src/main.ts.
 ## Top: size, match clock, season, adoption/shelter timer, team score, options.
 ## Bottom: pets carried, rescue tokens, adoption count and outdoor strays.
@@ -74,6 +76,9 @@ func _ready() -> void:
 	root.name = "HudRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Project default filter is nearest for world sprites. UI text needs linear
+	# sampling or stretched glyphs drop pixels and look broken.
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(root)
 	_build_top(root)
 	_build_bottom(root)
@@ -760,10 +765,14 @@ func notice_rect() -> Dictionary:
 	var font := font_floor(get_viewport(), phone)
 	if not phone:
 		font = maxi(16, font)
+	var left := 16.0 + safe.x
+	var reserve := 16.0 + safe.z
+	if visible and _map_wrap != null and _map_wrap.visible:
+		reserve = maxf(reserve, -_map_wrap.offset_left + 8.0)
 	return {
-		"x": 16.0 + safe.x,
+		"x": left,
 		"y": _pad.x + 8.0,
-		"w": maxf(80.0, view.x - 32.0 - safe.x - safe.z),
+		"w": maxf(80.0, view.x - left - reserve),
 		"font": font,
 	}
 
@@ -1003,8 +1012,11 @@ func _place_settings(safe: Vector4, gap: float, phone: bool) -> void:
 	var right := safe.z + (float(_css_px(12.0)) if phone else 12.0)
 	if phone:
 		var panel_w := minf(float(_css_px(300.0)), view.x * 0.72)
+		# Settings anchors are TOP_RIGHT, so offset_bottom is measured from the
+		# top of the HUD. A negative bottom offset collapsed the panel to ~20px
+		# and Options looked like it did nothing.
 		_settings.offset_top = _pad.x + gap
-		_settings.offset_bottom = -(_pad.y + gap)
+		_settings.offset_bottom = maxf(_settings.offset_top + 160.0, view.y - _pad.y - gap)
 		_settings.offset_right = -right
 		_settings.offset_left = -(right + panel_w)
 		return
@@ -1188,6 +1200,8 @@ func _font(node: CanvasItem, size: int) -> void:
 	if node == null:
 		return
 	node.add_theme_font_size_override("font_size", size)
+	if node is Label or node is BaseButton:
+		node.add_theme_font_override("font", UiStyle.bold())
 
 
 func _notify_notice() -> void:
@@ -1202,6 +1216,7 @@ func _notify_notice() -> void:
 func _text(color: Color, size: int) -> Label:
 	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", UiStyle.bold())
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))

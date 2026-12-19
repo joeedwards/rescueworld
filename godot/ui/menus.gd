@@ -25,6 +25,7 @@ var in_match := false
 
 func _ready() -> void:
 	theme = UiStyle.theme()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	%Landing.play_pressed.connect(_open_modes)
 	%Landing.play_pressed.connect(func() -> void: request_music.emit())

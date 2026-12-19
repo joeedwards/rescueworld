@@ -1,4 +1,5 @@
 extends Node2D
+const UiStyle = preload("res://ui/ui_style.gd")
 ## Map labels for the solo chapters: the fair tent, striped vans, docks, and the ribbon.
 ## Breeder camps keep the existing tent drawing. This only adds the chapter pieces.
 
@@ -40,7 +41,7 @@ func apply(next: Array) -> void:
 
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiStyle.bold()
 	for mark in markers:
 		if typeof(mark) != TYPE_DICTIONARY:
 			continue

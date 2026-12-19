@@ -35,6 +35,10 @@ enabled=PackedStringArray("res://addons/adoptar_web_splash/plugin.cfg")
 ; default 50ms buffer underruns on a button hitch and the worklet plays static.
 driver/output_latency.web=150.0
 
+[gui]
+
+theme/custom_font="res://assets/fonts/DejaVuSans.ttf"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

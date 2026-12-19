@@ -12,6 +12,9 @@ const GOLD := Color("ffd93d")
 const CREAM := Color("f7f4ea")
 const CARD_INK := Color("333333")
 
+const REGULAR_PATH := "res://assets/fonts/DejaVuSans.ttf"
+const BOLD_PATH := "res://assets/fonts/DejaVuSans-Bold.ttf"
+
 static var _regular: Font
 static var _bold: Font
 static var _theme: Theme
@@ -19,20 +22,26 @@ static var _theme: Theme
 
 static func regular() -> Font:
 	if _regular == null:
-		var sys := SystemFont.new()
-		sys.font_names = PackedStringArray(["DejaVu Sans"])
-		sys.font_weight = 400
-		_regular = sys
+		_regular = _load_font(REGULAR_PATH, 400)
 	return _regular
 
 
 static func bold() -> Font:
 	if _bold == null:
-		var sys := SystemFont.new()
-		sys.font_names = PackedStringArray(["DejaVu Sans"])
-		sys.font_weight = 700
-		_bold = sys
+		_bold = _load_font(BOLD_PATH, 700)
 	return _bold
+
+
+static func _load_font(path: String, weight: int) -> Font:
+	# SystemFont is unimplemented on web and falls back to the default theme font.
+	if ResourceLoader.exists(path):
+		var loaded: Variant = load(path)
+		if loaded is Font:
+			return loaded as Font
+	var sys := SystemFont.new()
+	sys.font_names = PackedStringArray(["DejaVu Sans"])
+	sys.font_weight = weight
+	return sys
 
 
 static func theme() -> Theme:

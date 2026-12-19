@@ -37,6 +37,7 @@ class Slot:
 	var frozen := false
 	var retired := false
 	var countdown := 0.0
+	var wait_shown := -1
 	var tick_acc := 0.0
 	var peers: Dictionary = {}
 	var observers: Dictionary = {}
@@ -50,6 +51,18 @@ class Slot:
 func _init(saved: SavedMatchStore = null) -> void:
 	store = saved if saved != null else SavedMatchStore.new()
 	difficulty_rotation = randi() % DIFFICULTIES.size()
+
+
+static func wait_notice(player_count: int, countdown: float) -> String:
+	var secs := maxi(0, int(ceil(countdown)))
+	return "Waiting for players (%d) — start in %ds" % [player_count, secs]
+
+
+static func _clean_display_name(display_name: String, peer_id: int) -> String:
+	var pname := display_name.strip_edges()
+	if pname == "" or pname == "<null>" or pname.to_lower() == "null":
+		return "rescue%d" % (100 + peer_id % 900)
+	return pname
 
 
 func poll(delta: float) -> void:
@@ -169,7 +182,7 @@ func open_play(peer_id: int, mode: String, difficulty: String, display_name: Str
 	slot.bots_enabled = with_bots
 	slot.countdown = 0.0 if mode == "solo" else 10.0
 	slot.phase = "playing" if mode == "solo" else "countdown"
-	var pname := display_name if display_name != "" else "rescue%d" % (100 + peer_id % 900)
+	var pname := _clean_display_name(display_name, peer_id)
 	var player_id := _seat_new_human(slot, peer_id, pname, user_id, color)
 	if mode == "solo":
 		slot.solo_user_id = user_id
@@ -413,7 +426,7 @@ func _freeze_solo(slot: Slot, player_id: String, user_id: String) -> void:
 
 func _seat_new_human(slot: Slot, peer_id: int, display_name: String, user_id: String, color: String, team: String = "") -> String:
 	var player_id := "p%d" % peer_id
-	var pname := display_name if display_name != "" else "rescue%d" % (100 + peer_id % 900)
+	var pname := _clean_display_name(display_name, peer_id)
 	slot.world.add_player(player_id, pname)
 	if color != "":
 		slot.world.set_player_color(player_id, color)

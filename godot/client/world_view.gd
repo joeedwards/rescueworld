@@ -12,6 +12,7 @@ extends Node2D
 ## Spectators follow a living van (client/src/main.ts onKeyDown / handleObserverTapOnVan).
 ## Eliminated players pan with WASD, arrows, and drag (isPlayerObserver).
 
+const UiStyle = preload("res://ui/ui_style.gd")
 const HudScript := preload("res://client/gameplay_hud.gd")
 const InputScript := preload("res://client/input_driver.gd")
 const CameraRigScript := preload("res://client/camera_rig.gd")
@@ -1992,7 +1993,7 @@ func _draw_shelter_local(s: Dictionary, sc: float, tier: int, accent: Color) -> 
 	var owner_id := str(s.get("owner_id", s.get("ownerId", "")))
 	var banner := "Your Shelter" if owner_id == local_id and local_id != "" else "Shelter"
 	var banner_y := found_y - 14.0
-	var font := ThemeDB.fallback_font
+	var font := UiStyle.regular()
 	var text_w := 80.0
 	if font != null:
 		text_w = font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16.0
@@ -3122,11 +3123,13 @@ func _title_type(raw: String) -> String:
 func _draw_centered(text: String, baseline_center: Vector2, size: int, color: Color) -> void:
 	if text == "":
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiStyle.bold()
 	if font == null:
 		return
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_string(font, Vector2(baseline_center.x - width * 0.5, baseline_center.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	var at := Vector2(baseline_center.x - width * 0.5, baseline_center.y)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.8))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 func _draw_dashed_rect(rect: Rect2, color: Color, width: float, dash: float, gap: float) -> void:

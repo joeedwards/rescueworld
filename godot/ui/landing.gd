@@ -473,8 +473,8 @@ func _apply_auth(raw: String) -> void:
 		return
 	var data := parsed as Dictionary
 	auth_signed_in = bool(data.get("signedIn", false))
-	auth_user_id = str(data.get("userId", ""))
-	var name := str(data.get("displayName", "")).strip_edges()
+	auth_user_id = _auth_text(data.get("userId", ""))
+	var name := _auth_text(data.get("displayName", ""))
 	if name != "":
 		%ProfileName.text = name
 		%Avatar.text = name.substr(0, 1).to_upper()
@@ -494,6 +494,17 @@ func _apply_auth(raw: String) -> void:
 			_discord.disabled = false
 			_discord.text = "Sign in with Discord"
 			_discord.set_meta("href", DISCORD_AUTH_PATH)
+
+
+func _auth_text(value: Variant) -> String:
+	# JSON null becomes the literal "<null>" through str(), which then filled
+	# the guest name, nickname field, and match join name.
+	if value == null:
+		return ""
+	var text := str(value).strip_edges()
+	if text == "" or text == "<null>" or text.to_lower() == "null":
+		return ""
+	return text
 
 
 func _js_eval(code: String) -> String:

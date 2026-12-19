@@ -167,8 +167,8 @@ func set_player_color(id: String, color: String) -> void:
 
 
 func add_player(id: String, display_name: String = "", starting_rt: int = 0, starting_ports: int = 0, tier3_boosts: int = 0, adopt_boosts: int = 0) -> void:
-	var pname := display_name
-	if pname == "":
+	var pname := display_name.strip_edges()
+	if pname == "" or pname == "<null>" or pname.to_lower() == "null":
 		pname = "rescue%d" % (100 + randi() % 900)
 	var p := {
 		"id": id,

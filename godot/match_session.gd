@@ -6,6 +6,7 @@ extends Node
 
 const PORT := GameConstants.NET_PORT
 const WS_BUFFER := 4 * 1024 * 1024
+const UiStyle = preload("res://ui/ui_style.gd")
 
 var is_server := false
 var world: GameWorld
@@ -291,6 +292,10 @@ func _server_frame(delta: float) -> void:
 			slot.countdown -= delta
 			if slot.countdown <= 0.0:
 				_fill_and_start(slot)
+			else:
+				var shown := int(ceil(slot.countdown))
+				if shown != int(slot.wait_shown):
+					_broadcast_wait(slot)
 			continue
 		if not slot.world.is_match_started():
 			continue
@@ -410,6 +415,7 @@ func rpc_request_match(mode: String, difficulty: String, display_name: String, s
 	if not is_server:
 		return
 	var sender := multiplayer.get_remote_sender_id()
+	display_name = MatchDirector._clean_display_name(display_name, sender)
 	if director == null:
 		director = MatchDirector.new()
 		director.ensure_bot_matches()
@@ -441,6 +447,9 @@ func rpc_request_match(mode: String, difficulty: String, display_name: String, s
 		var joined := director.hot_join(join_match_id, sender, display_name, user_id, color)
 		if bool(joined.get("ok", false)):
 			_welcome_peer(sender, joined)
+			var joined_slot = joined.get("slot")
+			if joined_slot != null and float(joined_slot.countdown) > 0.0:
+				_broadcast_wait(joined_slot)
 			return
 		rpc_id(sender, "rpc_notice", str(joined.get("error", "Match is not available for joining.")))
 		return
@@ -456,7 +465,7 @@ func rpc_request_match(mode: String, difficulty: String, display_name: String, s
 	print("Player %s joined %s as %s cpu_help=%s bots=%s" % [pid, slot.world.match_mode, display_name, slot.world.cpu_can_shutdown_breeders, slot.bots_enabled])
 	_welcome_peer(sender, opened)
 	if mode != "solo":
-		rpc_id(sender, "rpc_notice", "Waiting for players (%d) — start in %.0fs" % [slot.peers.size(), slot.countdown])
+		_broadcast_wait(slot)
 
 
 @rpc("any_peer", "unreliable")
@@ -616,6 +625,19 @@ func rpc_snapshot(snap: Dictionary) -> void:
 		_present_end(snap)
 
 
+func _broadcast_wait(slot) -> void:
+	if slot == null:
+		return
+	var line := MatchDirector.wait_notice(slot.peers.size(), slot.countdown)
+	slot.wait_shown = int(ceil(slot.countdown))
+	for peer_id in slot.peers.values():
+		if multiplayer.get_peers().has(int(peer_id)):
+			rpc_id(int(peer_id), "rpc_notice", line)
+	for peer_id in slot.observers.values():
+		if multiplayer.get_peers().has(int(peer_id)):
+			rpc_id(int(peer_id), "rpc_notice", line)
+
+
 @rpc("authority", "reliable")
 func rpc_notice(text: String) -> void:
 	if is_server:
@@ -660,8 +682,13 @@ func _place_notice() -> void:
 		width = float(spec.get("w", width))
 		font = int(spec.get("font", font))
 	notice.position = Vector2(left, top)
-	notice.size = Vector2(width, float(font) + 12.0)
+	notice.size = Vector2(width, float(font) * 2.0 + 16.0)
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.add_theme_font_override("font", UiStyle.bold())
 	notice.add_theme_font_size_override("font_size", font)
+	notice.add_theme_color_override("font_color", Color.WHITE)
+	notice.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.88))
+	notice.add_theme_constant_override("outline_size", 5)
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -994,6 +1021,7 @@ func _build_ui() -> void:
 	hud = Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(hud)
 	var size_label := Label.new()
 	size_label.name = "SizeLabel"
@@ -1004,8 +1032,9 @@ func _build_ui() -> void:
 	notice = Label.new()
 	notice.name = "Notice"
 	notice.position = Vector2(16, 56)
-	notice.size = Vector2(900, 28)
+	notice.size = Vector2(900, 48)
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hud.add_child(notice)
 	_place_notice()
 
