@@ -1,0 +1,128 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://ui/equipment_chest.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/lobby/icon-coin.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/lobby/icon-port.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/lobby/icon-speed.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/lobby/icon-size.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/lobby/icon-rocket.png" id="6"]
+
+[node name="EquipmentChest" type="PanelContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("1")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Body"]
+layout_mode = 2
+text = "Equipment Chest"
+horizontal_alignment = 1
+
+[node name="TokenRow" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+tooltip_text = "Rescue Tokens - Currency for boosts and upgrades"
+
+[node name="Icon" type="TextureRect" parent="Body/TokenRow"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Body/TokenRow"]
+layout_mode = 2
+text = "0"
+
+[node name="BoostRow" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Port" type="VBoxContainer" parent="Body/BoostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+tooltip_text = "Teleport Charges - Random teleport on the map"
+
+[node name="Icon" type="TextureRect" parent="Body/BoostRow/Port"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Body/BoostRow/Port"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Speed" type="VBoxContainer" parent="Body/BoostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+tooltip_text = "Speed Boost - Faster van movement next match"
+
+[node name="Icon" type="TextureRect" parent="Body/BoostRow/Speed"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Body/BoostRow/Speed"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Size" type="VBoxContainer" parent="Body/BoostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+tooltip_text = "Size Bonus - Start with extra van capacity"
+
+[node name="Icon" type="TextureRect" parent="Body/BoostRow/Size"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Body/BoostRow/Size"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Rocket" type="VBoxContainer" parent="Body/BoostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+tooltip_text = "Adopt Speed Boosts - Faster adoptions (use in-match)"
+
+[node name="Icon" type="TextureRect" parent="Body/BoostRow/Rocket"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Body/BoostRow/Rocket"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="Muted" type="Label" parent="Body"]
+layout_mode = 2
+text = "Sign in to save equipment"
+horizontal_alignment = 1

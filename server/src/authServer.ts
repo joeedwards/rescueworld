@@ -26,7 +26,7 @@ import {
 import { getDailyGiftStatus, claimDailyGift, grantRegistrationGift, REGISTRATION_GIFT } from './dailyGifts.js';
 import { getLeaderboard, getUserRank } from './leaderboard.js';
 import { getInventory, depositAfterMatch, withdrawForMatch } from './inventory.js';
-import { recordMatchWin, recordRtEarned, updateReputationOnQuit } from './leaderboard.js';
+import { recordMatchWin, recordRtEarned, updateReputationOnQuit, recordHumanPlayer } from './leaderboard.js';
 import { getGameStats } from './gameStats.js';
 import { getKarmaBalance, getKarmaInfo, awardKarmaPoints, getKarmaHistory, hasVanLure, purchaseVanLure } from './karmaService.js';
 import { getRealtimeStats, getActiveMatchForUser, getActiveMatchesForUser, getMatchDurationMs, isMatchPaused, isMatchBotsEnabled, getLiveMatches } from './GameServer.js';
@@ -43,6 +43,8 @@ const SESSION_SECRET = process.env.SESSION_SECRET || 'change-me-in-production';
 const API_ORIGIN = process.env.API_ORIGIN || 'http://localhost:3000';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
+const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '';
+const DISCORD_CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET || '';
 const FACEBOOK_APP_ID = process.env.FACEBOOK_APP_ID || '';
 const FACEBOOK_APP_SECRET = process.env.FACEBOOK_APP_SECRET || '';
 
@@ -274,6 +276,88 @@ app.get('/auth/google/callback', async (req: Request, res: Response) => {
     const gamePath = '/';
     res.redirect(`${API_ORIGIN.replace(/\/$/, '')}${gamePath}?registered=${created ? '1' : '0'}`);
 
+  } catch {
+    res.redirect(API_ORIGIN);
+  }
+});
+
+app.get('/auth/discord', (req: Request, res: Response) => {
+  if (!DISCORD_CLIENT_ID) {
+    res.status(503).send('Discord sign-in not configured. Set DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in .env');
+    return;
+  }
+  setRefCookie(req, res);
+  const redirectUri = `${API_ORIGIN.replace(/\/$/, '')}/auth/discord/callback`;
+  const state = Math.random().toString(36).slice(2);
+  res.cookie('discord_state', state, {
+    httpOnly: true,
+    maxAge: 10 * 60 * 1000,
+    signed: true,
+    sameSite: 'lax',
+  });
+  const scope = encodeURIComponent('identify email');
+  const url = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&state=${state}`;
+  res.redirect(url);
+});
+
+app.get('/auth/discord/callback', async (req: Request, res: Response) => {
+  if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET) {
+    res.redirect(API_ORIGIN);
+    return;
+  }
+  const { code, state } = req.query;
+  const savedState = req.signedCookies?.discord_state ?? req.cookies?.discord_state;
+  if (typeof code !== 'string' || typeof state !== 'string' || !savedState || state !== savedState) {
+    res.redirect(API_ORIGIN);
+    return;
+  }
+  const redirectUri = `${API_ORIGIN.replace(/\/$/, '')}/auth/discord/callback`;
+  try {
+    const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: DISCORD_CLIENT_ID,
+        client_secret: DISCORD_CLIENT_SECRET,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+    const tokens = (await tokenRes.json()) as { access_token?: string };
+    if (!tokens.access_token) {
+      res.redirect(API_ORIGIN);
+      return;
+    }
+    const profileRes = await fetch('https://discord.com/api/users/@me', {
+      headers: { Authorization: `Bearer ${tokens.access_token}` },
+    });
+    const profile = (await profileRes.json()) as { id?: string; email?: string; username?: string; global_name?: string | null };
+    if (!profile.id) {
+      res.redirect(API_ORIGIN);
+      return;
+    }
+    const displayName = profile.global_name || profile.username || profile.email || (await getNextGuestName());
+    const { user, created } = getOrCreateUser('discord', profile.id, profile.email ?? '', displayName);
+    if (created) {
+      const refCode = req.signedCookies?.ref_code ?? req.cookies?.ref_code;
+      if (refCode) {
+        const referrer = getUserByReferralCode(refCode);
+        if (referrer) await recordReferral(referrer.id, user.id);
+      }
+      grantRegistrationGift(user.id);
+      log(`New user ${displayName} registered via Discord, granted registration gift`);
+    }
+    clearRefCookie(res);
+    res.clearCookie('discord_state');
+    res.cookie('session', user.id, {
+      httpOnly: true,
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+      signed: true,
+      sameSite: 'lax',
+    });
+    const gamePath = '/';
+    res.redirect(`${API_ORIGIN.replace(/\/$/, '')}${gamePath}?registered=${created ? '1' : '0'}`);
   } catch {
     res.redirect(API_ORIGIN);
   }
@@ -762,4 +846,28 @@ app.delete('/auth/relationships/:targetUserId', (req: Request, res: Response) =>
 
 app.listen(API_PORT, () => {
   log(`Auth API on http://localhost:${API_PORT}`);
+});
+
+// Loopback only. Nginx proxies /api on 4002, so a route there would be public and
+// could mint a users row for any guest id. Godot calls this when a human sits down.
+const PLAYER_RECORD_PORT = 4003;
+const playerRecord = express();
+playerRecord.use(express.json({ limit: '4kb' }));
+playerRecord.post('/player-started', (req: Request, res: Response) => {
+  const body = req.body as { userId?: unknown; displayName?: unknown };
+  const userId = typeof body?.userId === 'string' ? body.userId : '';
+  const displayName = typeof body?.displayName === 'string' ? body.displayName : '';
+  try {
+    const created = recordHumanPlayer(userId, displayName);
+    res.json({ ok: true, created });
+  } catch {
+    log('player-started failed');
+    res.status(500).json({ ok: false, created: false });
+  }
+});
+const playerRecordServer = playerRecord.listen(PLAYER_RECORD_PORT, '127.0.0.1', () => {
+  log(`Player record API on http://127.0.0.1:${PLAYER_RECORD_PORT}`);
+});
+playerRecordServer.on('error', (err: NodeJS.ErrnoException) => {
+  log(`Player record API unavailable (${err.code ?? 'error'})`);
 });

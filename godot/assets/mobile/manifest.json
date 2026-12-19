@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "Flat in-match marks already drawn in godot/client/world_view.gd. Fall field measured on the phone capture is #4a6b3e; the code color is #4a6b3d. Cage behind camp pets is #4a3020. Do not restyle the code-drawn van, strays, or story human.",
+  "palette": {
+    "field_fall": "#4a6b3d",
+    "cage": "#4a3020",
+    "cat_coat": "#d0894a",
+    "dog_coat": "#a0785a",
+    "dog_fill": "#bb9e88",
+    "dog_fill_note": "Coat #a0785a lerped 28% toward white. Same chest mix as _paint_dog. The coat itself, at the drawer's 0.7 alpha, sat at contrast 2.22 on the cage and read as a lump.",
+    "bird_body": "#7ec8e3",
+    "bird_beak": "#e0a040",
+    "rabbit_fur": "#f3d7b8",
+    "rabbit_inner_ear": "#f4b8c4",
+    "pickup_ink": "#1a241c",
+    "pickup_growth": "#7bed9f",
+    "pickup_speed": "#70a3ff",
+    "pickup_port": "#c77dff",
+    "pickup_home": "#10b981"
+  },
+  "filtering": "World view sets TEXTURE_FILTER_LINEAR. These files are 16x16 drawn into an 8x8 rect (7x7 when four pets share a cage), a 2x minify. No mipmaps: that filter mode does not sample them, and the existing PNG imports set mipmaps/generate to false. Import lossless, fix_alpha_border on, premultiply off, same as godot/client/strays/*.png.",
+  "load_path": {
+    "hook": "godot/client/world_view.gd _exec_draw_op, op == \"pet\" only",
+    "call": "load(\"res://assets/mobile/camp-pet-%s.png\" % animal) as Texture2D",
+    "draw": "draw_texture_rect into op.rect (side 8, or 7 when count >= 4) with the op alpha (0.55 to 0.70). Do not replace res://client/strays/*.png. Those 40px tiles are still used for boarding (16 to 40px) and the adoption leash pet (14px) and bird (22px), where they still read.",
+    "do_not_hook": "godot/ui/breeder_minigame.gd _icon keeps res://client/strays for the 40px pet tiles. These 16px marks are the cage slot, not the minigame portrait."
+  },
+  "refused": [
+    "Pickup glyphs stay code-drawn. Radius 18, ink #1a241c, fills #7bed9f / #70a3ff / #c77dff / #10b981. On #4a6b3d the plus, chevrons, circular arrow, and house still read at full size and at 0.65 of that size.",
+    "Food marks stay the 48px paint in godot/ui/breeder_minigame.gd, shown at 40px. Apple, carrot, chicken, seeds, water, bowl, and the horse pet stay distinct on the fall field down to 16px.",
+    "Stray PNGs, the van, and the story human were not redrawn."
+  ],
+  "assets": [
+    {
+      "id": "camp-pet-cat",
+      "role": "breeder-camp cage pet, cat",
+      "path": "godot/assets/mobile/camp-pet-cat.png",
+      "status": "ready-for-hook",
+      "technical": {
+        "dimensions": "16x16",
+        "drawn_at": "8x8 world px, 7x7 when four pets share the cage",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear",
+        "mipmaps": false
+      },
+      "visual_locks": ["cat coat #d0894a", "two short ears with a center notch", "no outline", "no text"],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Pillow, shapes traced from world_view.gd _paint_dog cat branch",
+        "creator": "in-repo asset pass",
+        "created_at": "2026-11-27",
+        "license": "original project art",
+        "attribution": "",
+        "prompt_or_source_record": "Not an image-model generation. Flat fill from the code-drawn cat."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "camp-pet-dog",
+      "role": "breeder-camp cage pet, dog",
+      "path": "godot/assets/mobile/camp-pet-dog.png",
+      "status": "ready-for-hook",
+      "technical": {
+        "dimensions": "16x16",
+        "drawn_at": "8x8 world px, 7x7 when four pets share the cage",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear",
+        "mipmaps": false
+      },
+      "visual_locks": ["dog chest #bb9e88", "one floppy ear on the left", "snout to the right", "no outline", "no text"],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Pillow, shapes traced from world_view.gd _paint_dog",
+        "creator": "in-repo asset pass",
+        "created_at": "2026-11-27",
+        "license": "original project art",
+        "attribution": "",
+        "prompt_or_source_record": "Not an image-model generation. Fill is the existing chest mix, not a new hue."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "camp-pet-rabbit",
+      "role": "breeder-camp cage pet, rabbit",
+      "path": "godot/assets/mobile/camp-pet-rabbit.png",
+      "status": "ready-for-hook",
+      "technical": {
+        "dimensions": "16x16",
+        "drawn_at": "8x8 world px, 7x7 when four pets share the cage",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear",
+        "mipmaps": false
+      },
+      "visual_locks": ["fur #f3d7b8", "inner ear #f4b8c4", "two tall ears", "no outline", "no text"],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Pillow, shapes traced from world_view.gd _paint_rabbit",
+        "creator": "in-repo asset pass",
+        "created_at": "2026-11-27",
+        "license": "original project art",
+        "attribution": "",
+        "prompt_or_source_record": "Not an image-model generation."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "camp-pet-bird",
+      "role": "breeder-camp cage pet, bird",
+      "path": "godot/assets/mobile/camp-pet-bird.png",
+      "status": "ready-for-hook",
+      "technical": {
+        "dimensions": "16x16",
+        "drawn_at": "8x8 world px, 7x7 when four pets share the cage",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear",
+        "mipmaps": false
+      },
+      "visual_locks": ["body #7ec8e3", "beak #e0a040", "beak points right", "no outline", "no text"],
+      "source": {
+        "kind": "authored",
+        "url_or_tool": "Pillow, shapes traced from world_view.gd _paint_bird",
+        "creator": "in-repo asset pass",
+        "created_at": "2026-11-27",
+        "license": "original project art",
+        "attribution": "",
+        "prompt_or_source_record": "Not an image-model generation."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}

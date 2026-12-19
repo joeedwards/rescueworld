@@ -1,0 +1,125 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/leaderboard_panel.gd" id="1"]
+
+[node name="LeaderboardPanel" type="PanelContainer"]
+layout_mode = 2
+size_flags_horizontal = 1
+size_flags_vertical = 3
+script = ExtResource("1")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Board" type="PanelContainer" parent="Body"]
+layout_mode = 2
+
+[node name="BoardBox" type="VBoxContainer" parent="Body/Board"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Body/Board/BoardBox"]
+layout_mode = 2
+text = "Live Leaderboard (Daily)"
+
+[node name="Status" type="Label" parent="Body/Board/BoardBox"]
+layout_mode = 2
+text = "Connecting…"
+
+[node name="Rows" type="VBoxContainer" parent="Body/Board/BoardBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Stats" type="PanelContainer" parent="Body"]
+layout_mode = 2
+
+[node name="StatsBox" type="VBoxContainer" parent="Body/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Body/Stats/StatsBox"]
+layout_mode = 2
+text = "Game Stats"
+
+[node name="Status" type="Label" parent="Body/Stats/StatsBox"]
+layout_mode = 2
+text = "Loading…"
+
+[node name="Grid" type="GridContainer" parent="Body/Stats/StatsBox"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+columns = 1
+
+[node name="StatOnline" type="Label" parent="Body/Stats/StatsBox/Grid"]
+layout_mode = 2
+text = "0 online now"
+
+[node name="StatQueue" type="Label" parent="Body/Stats/StatsBox/Grid"]
+layout_mode = 2
+text = "0 in FFA queue"
+
+[node name="StatSolo" type="Label" parent="Body/Stats/StatsBox/Grid"]
+layout_mode = 2
+text = "0 playing Solo"
+
+[node name="StatFfa" type="Label" parent="Body/Stats/StatsBox/Grid"]
+layout_mode = 2
+text = "0 playing FFA"
+
+[node name="StatTeams" type="Label" parent="Body/Stats/StatsBox/Grid"]
+layout_mode = 2
+text = "0 playing Teams"
+
+[node name="Total" type="Label" parent="Body/Stats/StatsBox"]
+visible = false
+layout_mode = 2
+text = "0 total games played"
+
+[node name="Popular" type="Label" parent="Body/Stats/StatsBox"]
+visible = false
+layout_mode = 2
+text = "Popular mode: —"
+
+[node name="NewPlayers" type="Label" parent="Body/Stats/StatsBox"]
+visible = false
+layout_mode = 2
+text = "0 new players today"
+
+[node name="ClockPanel" type="PanelContainer" parent="Body"]
+layout_mode = 2
+
+[node name="ClockBox" type="VBoxContainer" parent="Body/ClockPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ClockLabel" type="Label" parent="Body/ClockPanel/ClockBox"]
+layout_mode = 2
+text = "Game server (UTC)"
+
+[node name="Clock" type="Label" parent="Body/ClockPanel/ClockBox"]
+layout_mode = 2
+text = "--:--:-- UTC"
+
+[node name="NextGift" type="Label" parent="Body/ClockPanel/ClockBox"]
+layout_mode = 2
+text = "Next daily gift: —"
+
+[node name="Referrals" type="PanelContainer" parent="Body"]
+layout_mode = 2
+
+[node name="ReferralBox" type="VBoxContainer" parent="Body/Referrals"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Body/Referrals/ReferralBox"]
+layout_mode = 2
+text = "Referrals"
+
+[node name="Status" type="Label" parent="Body/Referrals/ReferralBox"]
+layout_mode = 2
+text = "Sign in to get your referral link."
+autowrap_mode = 3

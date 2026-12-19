@@ -1,0 +1,72 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/how_to_play.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/adoption-event-transparent.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/breeder-mill.png" id="3"]
+
+[node name="HowToPlay" type="PanelContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("1")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "How To Play"
+
+[node name="ArtRow" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="AdoptCol" type="VBoxContainer" parent="Body/ArtRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Art" type="TextureRect" parent="Body/ArtRow/AdoptCol"]
+custom_minimum_size = Vector2(120, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Body/ArtRow/AdoptCol"]
+layout_mode = 2
+text = "Adoption Center"
+horizontal_alignment = 1
+
+[node name="MillCol" type="VBoxContainer" parent="Body/ArtRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Art" type="TextureRect" parent="Body/ArtRow/MillCol"]
+custom_minimum_size = Vector2(140, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Body/ArtRow/MillCol"]
+layout_mode = 2
+text = "Breeder Mill"
+horizontal_alignment = 1
+
+[node name="Copy" type="RichTextLabel" parent="Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "How to play copy loads from the landing HTML."

@@ -1,0 +1,42 @@
+; Engine configuration file.
+; Godot 4.7.2.stable — pinned for the Adoptar.io rewrite.
+; Renderer: GL Compatibility (2D).
+
+config_version=5
+
+[application]
+
+config/name="Adoptar.io"
+config/description="Godot 4 rewrite of Adoptar.io. Authoritative server and client."
+run/main_scene="res://scenes/client.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/logo-150.png"
+; Engine boot splash accepts PNG only. boot_splash.png is a transparent raster of assets/favicon.svg.
+boot_splash/bg_color=Color(0.141176, 0.141176, 0.141176, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/boot_splash.png"
+boot_splash/stretch_mode=0
+boot_splash/use_filter=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/adoptar_web_splash/plugin.cfg")
+
+[audio]
+
+; No-threads web mixes streams on the frame clock. 30 FPS is 33ms; the
+; default 50ms buffer underruns on a button hitch and the worklet plays static.
+driver/output_latency.web=150.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://match_session.gd" id="1"]
+[ext_resource type="Script" path="res://client/world_view.gd" id="2"]
+
+[node name="Match" type="Node"]
+script = ExtResource("1")
+
+[node name="WorldView" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Camera2D" type="Camera2D" parent="WorldView"]
+enabled = true
